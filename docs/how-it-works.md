@@ -43,7 +43,7 @@ Some creators split their coins over hundreds of wallets so that the top 10 look
 
 ## Watching the market
 
-Every few minutes he gathers coins from DexScreener, GeckoTerminal, Jupiter and Raydium. Paid promotion gets a coin looked at but never ranks it higher. A quick filter drops coins that are too small, too new or already spiking or crashing. The best three get the full check.
+Every few minutes he gathers coins from DexScreener, GeckoTerminal, Jupiter and Raydium. Interest from real buyers, as Jupiter measures it, puts a coin near the front. Paid promotion and raw volume get a coin looked at but never rank it higher, because both can be bought. A quick filter drops coins that are too small, too new, already spiking or crashing, or trading far more than their pool allows. The best three get the full check.
 
 | Setting | Lowest score | Money in pool | Traded in a day |
 | --- | --- | --- | --- |

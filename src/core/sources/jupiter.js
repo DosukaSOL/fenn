@@ -68,10 +68,13 @@ async function testSale(client, mint, { price, decimals }) {
   return { sellable: true, lossPct: large ? Math.max(0, (1 - large / (small * 50)) * 100) : null };
 }
 
-async function discover(client) {
-  const lists = await Promise.all(['/toporganicscore/1h?limit=50', '/toptrending/1h?limit=50']
-    .map((path) => client.get(BASE + path).catch(() => [])));
-  return lists.flat().map((item) => item?.id).filter(isAddress);
+async function list(client, paths) {
+  const lists = await Promise.all(paths.map((path) => client.get(BASE + path).catch(() => [])));
+  return lists.flat().filter((item) => item?.audit?.isSus !== true).map((item) => item?.id).filter(isAddress);
 }
 
-module.exports = { token, testSale, discover, read };
+/** Coins that real people are buying, by Jupiter's own measure. */
+const liked = (client) => list(client, ['/toporganicscore/1h?limit=100', '/toporganicscore/24h?limit=100']);
+const trending = (client) => list(client, ['/toptrending/1h?limit=50', '/toptrending/6h?limit=50']);
+
+module.exports = { token, testSale, liked, trending, read };

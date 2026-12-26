@@ -146,5 +146,5 @@ test('the first look skips coins that could not pass', () => {
   const coin = { liquidity: 60000, volume24h: 200000, marketCap: 2e6, createdAt: NOW - 5 * HOUR, change1h: 4, sells24h: 900 };
   const look = (change) => worthALook({ ...coin, ...change }, PICKINESS.normal, { now: NOW });
   assert.equal(look({}), true);
-  for (const change of [{ liquidity: 900 }, { volume24h: 10 }, { marketCap: 5e9 }, { createdAt: NOW - 60000 }, { change1h: 900 }, { sells24h: 0 }]) assert.equal(look(change), false, JSON.stringify(change));
+  for (const change of [{ liquidity: 900 }, { volume24h: 10 }, { marketCap: 5e9 }, { createdAt: NOW - 60000 }, { change1h: 900 }, { sells24h: 0 }, { volume24h: 50e6 }]) assert.equal(look(change), false, JSON.stringify(change));
 });

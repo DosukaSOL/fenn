@@ -40,7 +40,7 @@ async function main() {
     console.log(`\n${item.name} (${item.symbol}) ${item.mint}: ${item.verdict.label}, ${item.verdict.score}/100. ${item.verdict.summary}${item.failed.length ? ` (no answer: ${item.failed.join(', ')})` : ''}`);
     for (const check of item.checks) console.log(`  [${check.status}] ${check.question} ${check.answer}`);
   }
-  expect(result.sources >= 3, `coins come in from at least 3 of 4 places (${result.sources})`);
+  expect(result.sources >= 4, `coins come in from at least 4 of 5 places (${result.sources})`);
   expect(result.looked > 50, 'the sweep hears more than 50 coins');
 
   expect(status.copycat === 'good', 'the original is not mistaken for a copy');

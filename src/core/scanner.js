@@ -34,6 +34,8 @@ function worthALook(market, picky, { maxMarketCap = 100e6, now = Date.now() } = 
     && (market.marketCap || Infinity) <= maxMarketCap
     && (old === null || old >= HOUR / 2)
     && (market.change1h === null || (market.change1h > -30 && market.change1h < 200))
+    // Turning the whole pool over a hundred times a day is what volume bots do.
+    && (market.volume24h || 0) <= (market.liquidity || 0) * 100
     && (market.sells24h || 0) > 20;
 }
 
@@ -47,8 +49,9 @@ class Scanner {
   }
 
   async candidates() {
-    // Boosts are paid advertising: they get a coin looked at, never ranked higher.
-    const sources = [[dexscreener.boosted, 0], [geckoterminal.discover, 1], [jupiter.discover, 1], [raydium.discover, 1]];
+    // Boosts are paid advertising and raw volume is easy to fake: both get a coin
+    // looked at, but neither ranks it higher. Interest from real buyers does.
+    const sources = [[jupiter.liked, 3], [jupiter.trending, 1], [geckoterminal.discover, 1], [dexscreener.boosted, 0], [raydium.discover, 0]];
     const lists = await Promise.all(sources.map(([source]) => source(this.client).catch(() => [])));
     const votes = new Map();
     lists.forEach((list, i) => {
@@ -63,7 +66,7 @@ class Scanner {
     for (const [mint, until] of this.seen) if (until < now) this.seen.delete(mint);
 
     const { votes, reached } = await this.candidates();
-    const fresh = [...votes.keys()].filter((mint) => !this.seen.has(mint)).slice(0, 240);
+    const fresh = [...votes.keys()].filter((mint) => !this.seen.has(mint)).sort((a, b) => votes.get(b) - votes.get(a)).slice(0, 300);
     const markets = await dexscreener.tokens(this.client, fresh);
     const shortlist = fresh
       .filter((mint) => worthALook(markets.get(mint), this.picky, { now }))
