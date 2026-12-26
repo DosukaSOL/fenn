@@ -60,7 +60,11 @@ const CHECKS = [
     const buys = market?.buys24h ?? null;
     const sells = market?.sells24h ?? null;
     if (buys !== null && buys >= 50 && sells !== null && sells < buys * 0.03) {
-      return say('bad', `Probably not. ${count(buys)} buys but only ${count(sells)} sales. That is what a trap looks like.`, 60, true);
+      // Hundreds of real sales plus a working quote point to buying bots, not a locked door.
+      if (sells >= 100 && sale?.sellable) {
+        return say('bad', `Some people can. But ${count(buys)} buys against only ${count(sells)} sales isn't natural. Bots are probably faking the buying.`, 28);
+      }
+      return say('bad', `Probably not. ${count(buys)} buys but only ${count(sells)} ${sells === 1 ? 'sale' : 'sales'}. That is what a trap looks like.`, 60, true);
     }
     if (sale && !sale.sellable) return say('bad', 'I asked for a price to sell it and nobody would take it.', 45, true);
     if (sale && sale.lossPct !== null) {

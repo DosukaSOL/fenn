@@ -50,6 +50,18 @@ for (const [name, [change, id]] of Object.entries(NOT_CLEAN)) {
   });
 }
 
+test('lopsided buying with real sales is a warning sign, not a proven trap', () => {
+  const report = run({ market: { buys24h: 31869, sells24h: 468 } });
+  assert.equal(status(report, 'selling'), 'bad');
+  assert.equal(report.verdict.id, 'careful');
+});
+
+test('doubtful trading alone keeps a coin from being called clean', () => {
+  const report = run({ jupiter: { organicVolume24h: 100 } });
+  assert.equal(status(report, 'volume'), 'warn');
+  assert.equal(report.verdict.id, 'careful');
+});
+
 test('insiders who already sold weigh less than insiders who still hold', () => {
   const holding = run({ launch: { pct: 33, wallets: 9, stillHeld: 28, sameFunder: null } });
   const gone = run({ launch: { pct: 33, wallets: 9, stillHeld: 0, sameFunder: null } });

@@ -12,7 +12,7 @@ Everything here is plain code in [`src/core`](../src/core). There is no hidden m
 | --- | --- |
 | **Stay away** | One fatal problem, or a score under 45 |
 | **Can't tell** | Three or more important questions have no answer |
-| **Be careful** | Anything bad, a score under 75, or one important question unanswered |
+| **Be careful** | Anything bad, a score under 75, one important question unanswered, or any doubt about fake trading, the locked pool or hidden rules |
 | **Looks clean** | None of the above |
 
 These problems are fatal by themselves: the creator can print or freeze coins, a transfer tax of 10% or more, other built-in traps, a coin people buy but can't sell, a new coin with almost nothing behind its value, a coin already marked as rugged, or one Jupiter has flagged.
