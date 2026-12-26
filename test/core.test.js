@@ -11,7 +11,8 @@ const { mergePairs, twins } = require('../src/core/sources/dexscreener');
 const { testSale } = require('../src/core/sources/jupiter');
 const { inspectTrades } = require('../src/core/volume');
 const { Record } = require('../src/core/record');
-const { worthALook, PICKINESS } = require('../src/core/scanner');
+const { Watchlist } = require('../src/core/watchlist');
+const { Scanner, worthALook, PICKINESS } = require('../src/core/scanner');
 const { MINT, NOW, HOUR, crowd, washers } = require('./helpers');
 
 const gaps = Object.fromEntries(Object.keys(DATA_HOSTS).map((host) => [host, 0]));
@@ -147,4 +148,35 @@ test('the first look skips coins that could not pass', () => {
   const look = (change) => worthALook({ ...coin, ...change }, PICKINESS.normal, { now: NOW });
   assert.equal(look({}), true);
   for (const change of [{ liquidity: 900 }, { volume24h: 10 }, { marketCap: 5e9 }, { createdAt: NOW - 60000 }, { change1h: 900 }, { sells24h: 0 }, { volume24h: 50e6 }]) assert.equal(look(change), false, JSON.stringify(change));
+});
+
+test('the user\'s own filters are respected', () => {
+  const coin = { liquidity: 60000, volume24h: 200000, marketCap: 2e6, createdAt: NOW - 10 * 60000, change1h: 4, sells24h: 900 };
+  const look = (filters) => worthALook(coin, PICKINESS.normal, { ...filters, now: NOW });
+  assert.equal(look({}), false);
+  assert.equal(look({ minAge: 5 * 60000 }), true);
+  assert.equal(look({ minAge: 5 * 60000, minMarketCap: 3e6 }), false);
+  assert.equal(look({ minAge: 5 * 60000, maxMarketCap: 1e6 }), false);
+  assert.equal(look({ minAge: 5 * 60000, maxMarketCap: Infinity }), true);
+});
+
+test('earlier finds are not brought up twice', () => {
+  assert.ok(new Scanner({ skip: [MINT] }).seen.get(MINT) > Date.now());
+});
+
+test('the watchlist speaks up once per event and forgives a hiccup', async () => {
+  const list = new Watchlist();
+  assert.equal(list.add({ mint: MINT, name: 'A', symbol: 'A', numbers: { price: 1, liquidity: 1000 } }), null);
+  assert.match(list.add({ mint: 'x', numbers: { price: null } }), /can't see a price/);
+  const at = (price, usd) => list.update({ get: async () => (price ? [{ chainId: 'solana', baseToken: { address: MINT }, priceUsd: String(price), liquidity: { usd } }] : []) });
+  assert.equal((await at(0.9, 1000)).length, 0);
+  assert.equal((await at(0.6, 1000))[0].bad, true);
+  assert.equal((await at(0.6, 1000)).length, 0);
+  assert.equal((await at(1.3, 1000))[0].bad, false);
+  assert.match((await at(1.3, 300))[0].text, /70% of the money/);
+  assert.equal((await at(null)).length + (await at(null)).length, 0);
+  assert.equal((await at(null)).length, 1);
+  assert.equal((await at(null)).length, 0);
+  list.remove(MINT);
+  assert.equal(list.entries.length, 0);
 });

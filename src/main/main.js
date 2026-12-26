@@ -3,7 +3,7 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const {
-  app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, safeStorage, screen, session, shell,
+  app, BrowserWindow, Menu, Tray, clipboard, globalShortcut, ipcMain, nativeImage, safeStorage, screen, session, shell,
 } = require('electron');
 
 const { DataClient } = require('../core/http');
@@ -11,6 +11,7 @@ const { Chain, DEFAULT_RPC } = require('../core/sources/chain');
 const { analyze, links } = require('../core/analyze');
 const { Scanner } = require('../core/scanner');
 const { Record } = require('../core/record');
+const { Watchlist } = require('../core/watchlist');
 const { Ai, PROVIDERS, checkBase } = require('../core/ai');
 const { findAddress, isAddress } = require('../core/address');
 const { DEFAULTS, sanitize, JsonFile } = require('./settings');
@@ -34,13 +35,18 @@ const PAGES = {
   jupiter: 'https://portal.jup.ag',
 };
 const SIZES = { small: 120, medium: 160, large: 210 };
-const PAUSE_BETWEEN_ROUNDS = 3 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const SHORTCUT = 'CommandOrControl+Shift+F';
 const SECRET_NAMES = [...Object.keys(PROVIDERS).map((id) => `ai:${id}`), 'jupiter', 'rpc'];
 
 let settings;
 let secrets;
 let files;
 let record;
+let watchlist;
+let scanner;
+let watchTimer = null;
+let shortcutWorks = false;
 let finds = [];
 let client;
 let chain;
@@ -84,11 +90,12 @@ const webPreferences = {
   webviewTag: false,
   spellcheck: false,
   devTools: !app.isPackaged,
+  autoplayPolicy: 'no-user-gesture-required', // his chime
 };
 
 function petBounds() {
   const width = Math.max(300, SIZES[settings.size] + 60);
-  const height = SIZES[settings.size] + 190;
+  const height = SIZES[settings.size] + 235;
   const wanted = settings.position;
   const visible = wanted && screen.getAllDisplays().some(({ workArea: a }) => (
     wanted.x + width > a.x + 60 && wanted.x < a.x + a.width - 60 && wanted.y + height > a.y + 60 && wanted.y < a.y + a.height - 60));
@@ -110,13 +117,13 @@ function createPet() {
     minimizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    alwaysOnTop: true,
+    alwaysOnTop: settings.onTop,
     focusable: process.platform === 'linux',
     show: false,
     webPreferences,
   });
   lockDown(pet);
-  pet.setAlwaysOnTop(true, 'floating');
+  pet.setAlwaysOnTop(settings.onTop, 'floating');
   if (process.platform === 'darwin') pet.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   // Clicks on the empty space around Fenn go to whatever is behind him.
   if (process.platform !== 'linux') pet.setIgnoreMouseEvents(true, { forward: true });
@@ -125,7 +132,7 @@ function createPet() {
   pet.on('close', (event) => { if (!quitting) event.preventDefault(); });
 }
 
-function openPanel(tab, mint) {
+function openPanel(tab, mint, quiet = false) {
   if (!panel || panel.isDestroyed()) {
     panel = new BrowserWindow({
       width: 460, height: 740, minWidth: 380, minHeight: 520,
@@ -135,18 +142,21 @@ function openPanel(tab, mint) {
     lockDown(panel);
     panel.removeMenu?.();
     panel.loadFile(path.join(RENDERER, 'panel.html'));
-    panel.once('ready-to-show', () => panel.show());
+    panel.once('ready-to-show', () => (quiet ? panel.showInactive() : panel.show()));
     panel.webContents.once('did-finish-load', () => { if (tab) panel.webContents.send('panel:go', { tab, mint }); });
     return;
   }
-  if (panel.isMinimized()) panel.restore();
-  panel.show();
-  panel.focus();
+  if (quiet) panel.showInactive();
+  else {
+    if (panel.isMinimized()) panel.restore();
+    panel.show();
+    panel.focus();
+  }
   if (tab) panel.webContents.send('panel:go', { tab, mint });
 }
 
 const send = (window, channel, value) => { if (window && !window.isDestroyed()) window.webContents.send(channel, value); };
-const sendPet = () => send(pet, 'pet:state', { ...petState, size: SIZES[settings.size] });
+const sendPet = () => send(pet, 'pet:state', { ...petState, size: SIZES[settings.size], small: settings.alert === 'small' });
 const sendState = () => send(panel, 'state', publicState());
 
 /* ---------- how Fenn feels ---------- */
@@ -172,8 +182,22 @@ function announce(mood, bubble) {
   clearTimeout(hideTimer);
   if (settings.show === 'off') return;
   if (pet && !pet.isVisible()) pet.showInactive();
-  hideTimer = setTimeout(dismiss, 3 * 60 * 1000);
+  if (settings.stay) hideTimer = setTimeout(dismiss, settings.stay * MINUTE);
 }
+
+/** News he brings by himself: this may chime, or open the full report. */
+function interrupt(mood, bubble) {
+  announce(mood, bubble);
+  if (settings.show === 'off') return;
+  if (settings.sound) send(pet, 'pet:chime', mood);
+  // Never swap the report the user is reading right now.
+  if (settings.alert === 'full' && !(panel && !panel.isDestroyed() && panel.isFocused())) openPanel('check', bubble.mint, true);
+}
+
+const reportBubble = (report, title) => ({
+  kind: 'report', mint: report.mint, title, text: report.verdict.summary,
+  short: `Safety ${report.verdict.score}/100${report.buzz ? ` · ${report.buzz.label}` : ''}`,
+});
 
 function dismiss() {
   clearTimeout(hideTimer);
@@ -213,7 +237,7 @@ async function checkCoin(input) {
   try {
     const report = await analyze(mint, { client, chain, onStep: (step) => send(panel, 'check:step', step) });
     remember(report);
-    announce(report.verdict.mood, { kind: 'report', mint, title: `${report.symbol}: ${report.verdict.label}`, text: report.verdict.summary });
+    announce(report.verdict.mood, reportBubble(report, `${report.symbol}: ${report.verdict.label}`));
     return { report };
   } catch (error) {
     if (error.code === 'NOT_A_COIN') return { error: "That address exists, but it isn't a coin. You may have copied a wallet or a pool. Look for the coin's own address (CA)." };
@@ -227,6 +251,7 @@ async function checkCoin(input) {
 function saveHistory() {
   files.finds.write(finds);
   files.record.write(record.entries);
+  files.watch.write(watchlist.entries);
 }
 
 function restartLoop() {
@@ -239,11 +264,47 @@ function restartLoop() {
     sendState();
     return;
   }
-  const scanner = new Scanner({ client, chain, pickiness: settings.pickiness });
-  runRound(scanner, loopId);
+  runRound(loopId);
 }
 
-async function runRound(scanner, id) {
+/** Settings that change what he looks for need a fresh scanner. It still remembers today's finds. */
+function newScanner() {
+  const today = Date.now() - 24 * 60 * MINUTE;
+  scanner = new Scanner({
+    client, chain, pickiness: settings.pickiness, perRound: settings.depth, hotOnly: settings.hotOnly,
+    filters: { minAge: settings.minAge * MINUTE, minMarketCap: settings.minCap, maxMarketCap: settings.maxCap || Infinity },
+    skip: finds.filter((item) => item.at > today).map((item) => item.mint),
+  });
+}
+
+/** How long to rest between sweeps. Non-stop still breathes when there was nothing new. */
+function rest(checked) {
+  if (settings.pace === 'live') return checked ? 3000 : 20000;
+  return Number(settings.pace) * MINUTE;
+}
+
+/** The user's own list is checked every minute, also when he isn't scanning the market. */
+async function watchRound() {
+  clearTimeout(watchTimer);
+  if (settings.show !== 'off' && watchlist.entries.length) {
+    try {
+      const news = await watchlist.update(client);
+      for (const item of news) {
+        interrupt(item.bad ? 'danger' : 'happy', { kind: 'alarm', mint: item.mint, title: `${item.symbol}, from your list`, text: item.text, short: item.text });
+      }
+      files.watch.write(watchlist.entries);
+      sendState();
+    } catch { /* tries again in a minute */ }
+  }
+  watchTimer = setTimeout(watchRound, MINUTE);
+}
+
+function applyShortcut() {
+  globalShortcut.unregisterAll();
+  shortcutWorks = settings.shortcut && globalShortcut.register(SHORTCUT, () => { openPanel('check'); runFromClipboard(); });
+}
+
+async function runRound(id) {
   const stale = () => id !== loopId;
   scanning = true;
   status = 'Listening to the market';
@@ -252,10 +313,11 @@ async function runRound(scanner, id) {
   try {
     for (const alarm of await record.update(client)) {
       const what = alarm.drained ? 'the money in its pool is draining away' : `it fell ${Math.round(-alarm.change)}% since I picked it`;
-      announce('danger', { kind: 'alarm', mint: alarm.mint, title: `${alarm.symbol} went bad`, text: `Careful: ${what}.` });
+      interrupt('danger', { kind: 'alarm', mint: alarm.mint, title: `${alarm.symbol} went bad`, text: `Careful: ${what}.`, short: `Careful: ${what}.` });
     }
   } catch { /* the scorecard catches up next round */ }
   if (stale()) return;
+  let checked = 0;
   try {
     const result = await scanner.round({
       shouldStop: stale,
@@ -265,10 +327,12 @@ async function runRound(scanner, id) {
         const entry = record.entries.findLast((item) => item.mint === report.mint && item.at === report.checkedAt);
         if (entry) entry.picked = true;
         finds = [{ mint: report.mint, at: report.checkedAt, report }, ...finds.filter((item) => item.mint !== report.mint)].slice(0, 50);
-        announce('found', { kind: 'report', mint: report.mint, title: `${report.symbol} looks clean`, text: report.verdict.summary });
+        interrupt('found', reportBubble(report, `${report.symbol} looks clean`));
+        sendState();
       },
     });
     if (stale()) return;
+    checked = result.checked;
     status = result.sources
       ? `Heard ${result.looked} ${result.looked === 1 ? 'coin' : 'coins'}, checked ${result.checked} closely, ${result.finds ? `liked ${result.finds}` : 'liked none'}`
       : "I can't reach the market. Is the internet on?";
@@ -280,7 +344,7 @@ async function runRound(scanner, id) {
   saveHistory();
   relax();
   sendState();
-  loopTimer = setTimeout(() => runRound(scanner, id), PAUSE_BETWEEN_ROUNDS);
+  loopTimer = setTimeout(() => runRound(id), rest(checked));
 }
 
 /* ---------- talking to the windows ---------- */
@@ -292,6 +356,9 @@ function publicState() {
     status,
     finds: finds.map(({ mint, at, report }) => ({ mint, at, name: report.name, symbol: report.symbol, verdict: report.verdict })),
     record: record.summary(),
+    watching: watchlist.entries.map(({ mint, name, symbol, at, start, price, misses }) => ({ mint, name, symbol, at, change: misses >= 3 ? null : (price / start - 1) * 100 })),
+    scanning,
+    shortcutWorks,
     providers: Object.entries(PROVIDERS).map(([id, item]) => ({ id, label: item.label, needsKey: item.key, suggested: item.suggested || '' })),
     saved: Object.fromEntries(SECRET_NAMES.map((name) => [name, secrets.has(name)])),
     keysPersist: secrets.persistent,
@@ -311,7 +378,12 @@ function updateSettings(patch) {
   if (before.startWithComputer !== settings.startWithComputer && app.isPackaged && process.platform !== 'linux') {
     app.setLoginItemSettings({ openAtLogin: settings.startWithComputer });
   }
-  if (['show', 'mode', 'pickiness'].some((key) => before[key] !== settings[key])) {
+  const changed = (...keys) => keys.some((key) => before[key] !== settings[key]);
+  if (changed('onTop')) pet?.setAlwaysOnTop(settings.onTop, 'floating');
+  if (changed('shortcut')) applyShortcut();
+  if (changed('alert')) sendPet();
+  if (changed('pickiness', 'depth', 'minAge', 'minCap', 'maxCap', 'hotOnly')) newScanner();
+  if (changed('show', 'mode', 'pace', 'pickiness', 'depth', 'minAge', 'minCap', 'maxCap', 'hotOnly')) {
     if (settings.show === 'off') dismiss();
     applyVisibility();
     restartLoop();
@@ -330,7 +402,7 @@ function saveSecret(name, value) {
     if (!ok) return { error: 'That should be a web address starting with https://' };
   }
   secrets.set(name, text);
-  if (name === 'rpc' || name === 'jupiter') { connect(); restartLoop(); }
+  if (name === 'rpc' || name === 'jupiter') { connect(); newScanner(); restartLoop(); }
   sendState();
   return { ok: true };
 }
@@ -372,6 +444,19 @@ function registerHandlers() {
   handle('open-panel', (tab, mint) => {
     openPanel(['check', 'finds', 'settings'].includes(tab) ? tab : 'check', isAddress(mint) ? mint : undefined);
     if (petState.bubble) dismiss();
+  });
+  handle('copy', (mint) => { if (isAddress(mint)) clipboard.writeText(mint); });
+  handle('scan-now', () => { if (!scanning) restartLoop(); });
+  handle('watch', (mint, on) => {
+    if (!isAddress(mint)) return {};
+    let error = null;
+    if (on) {
+      const report = reports.get(mint) || finds.find((item) => item.mint === mint)?.report;
+      error = report ? watchlist.add(report) : 'Check the coin first.';
+    } else watchlist.remove(mint);
+    files.watch.write(watchlist.entries);
+    sendState();
+    return { error };
   });
   handle('dismiss', () => dismiss());
   handle('pet-menu', () => petMenu().popup({ window: pet }));
@@ -417,6 +502,8 @@ function petMenu() {
     { type: 'separator' },
     { label: 'Show him', submenu: choices('show', [['always', 'Always'], ['finds', 'Only when he finds something'], ['off', 'Off']]) },
     { label: 'What he checks', submenu: choices('mode', [['auto', 'The whole market'], ['manual', 'Only addresses I give him']]) },
+    { label: 'How often', submenu: choices('pace', [['live', 'Non-stop'], ['1', 'Every minute'], ['3', 'Every 3 minutes'], ['10', 'Every 10 minutes'], ['30', 'Every half hour']]) },
+    { label: 'When he finds one', submenu: choices('alert', [['small', 'Small note'], ['normal', 'Speech bubble'], ['full', 'Open the full report']]) },
     { type: 'separator' },
     { label: 'Settings', click: () => openPanel('settings') },
     { label: 'Quit', click: () => app.quit() },
@@ -461,6 +548,7 @@ function start() {
     secrets: new JsonFile(folder, 'keys.json'),
     finds: new JsonFile(folder, 'finds.json'),
     record: new JsonFile(folder, 'scorecard.json'),
+    watch: new JsonFile(folder, 'watchlist.json'),
   };
   settings = { ...DEFAULTS, ...sanitize(files.settings.read({})) };
   if (settings.aiBase) settings.aiBase = checkBase(settings.aiBase) || '';
@@ -469,8 +557,11 @@ function start() {
   finds = Array.isArray(savedFinds) ? savedFinds.filter((item) => isAddress(item?.mint) && item.report?.verdict).slice(0, 50) : [];
   record = new Record(files.record.read([]));
 
+  watchlist = new Watchlist(files.watch.read([]));
+
   registerHandlers();
   connect();
+  newScanner();
   createPet();
   buildTray();
   if (!settings.welcomed) {
@@ -479,7 +570,9 @@ function start() {
     files.settings.write(settings);
     setMood('happy', { kind: 'hello', title: "Hi, I'm Fenn", text: 'Click me to check a coin. Drag me anywhere. Right-click for more.' });
   }
+  applyShortcut();
   restartLoop();
+  watchRound();
   app.on('second-instance', () => openPanel('check'));
   app.on('activate', () => openPanel('check'));
   screen.on('display-removed', () => { settings.position = null; pet.setBounds(petBounds()); });
@@ -488,5 +581,6 @@ function start() {
 app.on('window-all-closed', () => { /* Fenn lives in the tray */ });
 app.on('before-quit', () => {
   quitting = true;
+  globalShortcut.unregisterAll();
   if (record && files) saveHistory();
 });

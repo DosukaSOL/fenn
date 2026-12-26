@@ -9,6 +9,7 @@ function read(token) {
   const day = token.stats24h || {};
   const sum = (a, b) => (num(a) === null && num(b) === null ? null : (num(a) || 0) + (num(b) || 0));
   const audit = token.audit || {};
+  const hour = token.stats1h || {};
   return {
     name: token.name,
     symbol: token.symbol,
@@ -19,6 +20,13 @@ function read(token) {
     organicVolume24h: sum(day.buyOrganicVolume, day.sellOrganicVolume),
     traders24h: num(day.numTraders),
     organicBuyers24h: num(day.numOrganicBuyers),
+    hour: {
+      price: num(hour.priceChange),
+      holders: num(hour.holderChange),
+      volume: num(hour.volumeChange),
+      netBuyers: num(hour.numNetBuyers),
+      realBuyers: num(hour.numOrganicBuyers),
+    },
     organicScore: num(token.organicScore),
     organicLabel: token.organicScoreLabel || null,
     verified: token.isVerified === true,

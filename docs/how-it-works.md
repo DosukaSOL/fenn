@@ -43,7 +43,7 @@ Some creators split their coins over hundreds of wallets so that the top 10 look
 
 ## Watching the market
 
-Every few minutes he gathers coins from DexScreener, GeckoTerminal, Jupiter and Raydium. Interest from real buyers, as Jupiter measures it, puts a coin near the front. Paid promotion and raw volume get a coin looked at but never rank it higher, because both can be bought. A quick filter drops coins that are too small, too new, already spiking or crashing, or trading far more than their pool allows. The best three get the full check.
+On the schedule you set, he gathers coins from DexScreener, GeckoTerminal, Jupiter and Raydium. Interest from real buyers, as Jupiter measures it, puts a coin near the front. Paid promotion and raw volume get a coin looked at but never rank it higher, because both can be bought. A quick filter drops coins that are too small, too new, already spiking or crashing, or trading far more than their pool allows. The best ones get the full check, three per sweep unless you choose another number. Your own limits for age and total value apply here too.
 
 | Setting | Lowest score | Money in pool | Traded in a day |
 | --- | --- | --- | --- |
@@ -52,6 +52,16 @@ Every few minutes he gathers coins from DexScreener, GeckoTerminal, Jupiter and 
 | Strict | 92 | $50K | $100K |
 
 A coin must also get the verdict **Looks clean**.
+
+## Heating up
+
+Next to the verdict, a report says whether interest is **heating up**, **steady** or **cooling down**. It uses Jupiter's figures for the last hour: real-looking buyers, whether more people bought than sold, the price and the volume. All of them must point up, with at least 15 real-looking buyers, before he says a coin is heating up.
+
+This describes what just happened. It isn't a prediction and never changes the verdict.
+
+## Your own list
+
+Coins you ask him to watch are checked every minute, even when he isn't sweeping the market. He speaks up when one falls by 33%, doubles, loses 40% of its pool, or has no market three checks in a row. After a message he measures from that point again.
 
 ## The scorecard
 

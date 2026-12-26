@@ -1,5 +1,7 @@
 Meet Fenn, a desktop fox that checks Solana memecoins and explains the risks in plain words.
 
+He sweeps the market at the pace you choose, checks each coin with 14 plain questions, keeps an eye on your own list, and works with any AI or none. He has no wallet and can't trade.
+
 **Which file?**
 
 - **Windows:** the `.exe`

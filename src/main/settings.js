@@ -8,6 +8,17 @@ const DEFAULTS = {
   show: 'always', // always | finds | off
   mode: 'auto', // auto | manual
   pickiness: 'normal', // relaxed | normal | strict
+  pace: '3', // live, or minutes between sweeps
+  depth: 3, // coins checked closely per sweep
+  minAge: 30, // minutes
+  minCap: 0,
+  maxCap: 100e6, // 0 means no limit
+  hotOnly: false,
+  alert: 'normal', // small | normal | full
+  stay: 3, // minutes a message stays up, 0 means until closed
+  sound: false,
+  onTop: true,
+  shortcut: false,
   size: 'medium', // small | medium | large
   startWithComputer: false,
   provider: 'none',
@@ -21,6 +32,17 @@ const RULES = {
   show: (v) => ['always', 'finds', 'off'].includes(v),
   mode: (v) => ['auto', 'manual'].includes(v),
   pickiness: (v) => ['relaxed', 'normal', 'strict'].includes(v),
+  pace: (v) => ['live', '1', '3', '10', '30'].includes(v),
+  depth: (v) => [1, 3, 5, 10].includes(v),
+  minAge: (v) => [5, 30, 60, 360, 1440, 10080].includes(v),
+  minCap: (v) => [0, 50e3, 250e3, 1e6, 10e6].includes(v),
+  maxCap: (v) => [0, 250e3, 1e6, 10e6, 100e6].includes(v),
+  hotOnly: (v) => typeof v === 'boolean',
+  alert: (v) => ['small', 'normal', 'full'].includes(v),
+  stay: (v) => [0, 1, 3, 10].includes(v),
+  sound: (v) => typeof v === 'boolean',
+  onTop: (v) => typeof v === 'boolean',
+  shortcut: (v) => typeof v === 'boolean',
   size: (v) => ['small', 'medium', 'large'].includes(v),
   startWithComputer: (v) => typeof v === 'boolean',
   provider: (v) => Object.hasOwn(PROVIDERS, v),

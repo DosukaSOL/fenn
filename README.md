@@ -24,9 +24,12 @@ He has no wallet and can't trade. He helps you spot traps. He can't tell you wha
 
 ## What he does
 
-- **Watches the whole market**, or only checks the addresses you give him.
-- **Stays as present as you like:** always on screen, only when he finds something, or off.
+- **Watches the whole market**, from non-stop to every half hour, or only checks the addresses you give him.
+- **Stays as present as you like:** always on screen, only when he has news, or off.
+- **Tells you your way:** a small note with an address to copy, a speech bubble, or the full report.
 - **Gives one of four verdicts:** Looks clean, Be careful, Stay away, or Can't tell.
+- **Shows whether interest is growing** in the last hour, separate from the safety verdict.
+- **Keeps an eye on your own list** and speaks up when a coin drops by a third, doubles or loses its pool.
 - **Warns you** if a coin he liked goes bad within the next day.
 - **Keeps a scorecard** of the coins he liked next to the ones he turned down, so you can judge him.
 - **Works without AI**, or with any AI you like, including free ones.
@@ -81,6 +84,22 @@ npm run check -- <coin address>
 - **Click** Fenn to check a coin. **Drag** him to move him. **Right-click** him for the menu.
 - He also has an icon in your menu bar or system tray. If he's hidden, find him there.
 - Copied an address? Right-click him and choose **Check the address I copied**.
+
+## Make him yours
+
+Everything is in **Settings**. The most useful ones are also in his right-click menu.
+
+| Setting | Choices |
+| --- | --- |
+| Show Fenn | Always, only when he has news, or off |
+| How he tells you | Small note with the CA, speech bubble, or the full report |
+| How often he sweeps | Non-stop, or every 1, 3, 10 or 30 minutes |
+| Coins checked closely per sweep | 1, 3, 5 or 10 |
+| How picky he is | Relaxed, normal or strict |
+| Which coins he may bring you | Youngest age, smallest and biggest total value, only coins heating up |
+| Extras | His size, always on top, a soft chime, how long messages stay, a keyboard shortcut for a copied address, start with your computer |
+
+Non-stop is as fast as the free data services allow. Adding your own Solana connection makes his checks faster.
 
 ## Give him an AI
 

@@ -118,6 +118,8 @@ function show(report) {
     el('p', { class: 'summary' }, verdict.summary),
     el('div', { class: `meter ${verdict.id}`, role: 'img', 'aria-label': `Safety score ${verdict.score} out of 100` }, el('i')),
     el('p', { class: 'quiet' }, `Safety score: ${verdict.score} out of 100. Checked ${since(report.checkedAt)}.`),
+    tools(report),
+    report.buzz ? el('p', { class: `buzz ${report.buzz.id}` }, el('b', {}, report.buzz.label), el('span', {}, report.buzz.text)) : null,
     aiBox(report),
     el('dl', { class: 'numbers' }, ...facts.map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value)))),
     el('ul', { class: 'checks' }, ...[...report.checks].sort((a, b) => order[a.status] - order[b.status])
@@ -128,6 +130,25 @@ function show(report) {
   ].filter(Boolean));
   box.querySelector('.meter i').style.width = `${Math.max(3, verdict.score)}%`;
   box.hidden = false;
+}
+
+function tools(report) {
+  const copy = el('button', { type: 'button', onclick: async () => {
+    await app.copy(report.mint);
+    copy.textContent = 'Copied';
+    setTimeout(() => { copy.textContent = 'Copy address'; }, 1600);
+  } }, 'Copy address');
+  const watched = () => state?.watching.some((item) => item.mint === report.mint);
+  const label = () => (watched() ? 'Stop watching' : 'Keep an eye on it');
+  const problem = el('span', { class: 'quiet', role: 'status' });
+  const watch = el('button', { type: 'button', onclick: async () => {
+    const result = await app.watch(report.mint, !watched());
+    problem.textContent = result.error || '';
+    draw(await app.state());
+    watch.textContent = label();
+  } }, label());
+  const again = el('button', { type: 'button', onclick: () => check(report.mint) }, 'Check again');
+  return el('div', { class: 'tools' }, copy, watch, again, problem);
 }
 
 function aiBox(report) {
@@ -158,7 +179,20 @@ function drawFinds() {
     } }, el('b', {}, `${item.name} (${item.symbol})`), el('small', {}, since(item.at)))))
     : [el('li', { class: 'empty' }, state.settings.mode === 'auto' && state.settings.show !== 'off'
       ? "Nothing yet. He's picky, so this can take hours. That's the point."
-      : 'He only watches the market when "The whole market" is switched on in Settings.')]));
+      : 'He only sweeps the market when "The whole market" is chosen in Settings.')]));
+
+  $('scan-now').hidden = state.settings.mode !== 'auto' || state.settings.show === 'off';
+  $('scan-now').disabled = state.scanning;
+  $('scan-now').textContent = state.scanning ? 'Scanning…' : 'Scan now';
+  $('watching').replaceChildren(...(state.watching.length
+    ? state.watching.map((item) => el('li', {}, el('button', { type: 'button', class: 'plain', onclick: async () => {
+      const report = await app.report(item.mint);
+      go('check');
+      if (report) show(report);
+      else { $('address').value = item.mint; check(item.mint); }
+    } }, el('b', {}, `${item.name} (${item.symbol})`),
+    el('small', { class: item.change === null || item.change < 0 ? 'down' : 'up' }, item.change === null ? 'no market' : `${change(item.change)} since you added it`))))
+    : [el('li', { class: 'empty' }, 'Nothing yet. Open a report and press "Keep an eye on it".')]));
 
   const cell = ({ n, median, up }) => (n ? `${change(median)} (${up}% rose)` : '–');
   const { picks, passed } = state.record;
@@ -171,10 +205,15 @@ function drawFinds() {
 
 /* ---------- settings ---------- */
 
-for (const input of document.querySelectorAll('input[type=radio]')) {
-  input.addEventListener('change', () => app.settings({ [input.name]: input.value }));
+/* Each control names the setting it changes. Values keep the type the setting has. */
+for (const input of document.querySelectorAll('[data-setting]')) {
+  input.addEventListener('change', () => {
+    const key = input.dataset.setting;
+    const value = input.type === 'checkbox' ? input.checked : typeof state.settings[key] === 'number' ? Number(input.value) : input.value;
+    app.settings({ [key]: value });
+  });
 }
-$('start').addEventListener('change', () => app.settings({ startWithComputer: $('start').checked }));
+$('scan-now').addEventListener('click', () => app.scanNow());
 
 /** A box for a secret. It can be saved or removed, but a saved one is never shown again. */
 function secretField(box, name, label, page, hint) {
@@ -221,8 +260,18 @@ $('load-models').addEventListener('click', async () => {
 
 function drawSettings() {
   const { settings } = state;
-  for (const input of document.querySelectorAll('input[type=radio]')) input.checked = settings[input.name] === input.value;
-  $('start').checked = settings.startWithComputer;
+  for (const input of document.querySelectorAll('[data-setting]')) {
+    const value = settings[input.dataset.setting];
+    if (input.type === 'checkbox') input.checked = value;
+    else if (document.activeElement !== input || input.value !== String(value)) input.value = String(value);
+  }
+  $('pace-note').textContent = settings.mode === 'manual' ? 'He is not sweeping the market now.'
+    : settings.pace === 'live' ? 'He starts the next sweep right after the last. The free data services set the speed: a close check takes 15 to 30 seconds.'
+      : 'A sweep hears a few hundred coins. The most promising ones get the close check.';
+  $('filter-note').textContent = settings.maxCap && settings.minCap >= settings.maxCap ? 'Nothing can match: the smallest value is not below the biggest.'
+    : settings.minAge < 30 ? 'Very young coins are the riskiest. There is little to judge them by.' : '';
+  $('keys').textContent = /Mac/.test(navigator.userAgent) ? 'Cmd+Shift+F' : 'Ctrl+Shift+F';
+  $('shortcut-note').textContent = settings.shortcut && !state.shortcutWorks ? 'Another program already uses that shortcut, so it won\'t work here.' : '';
   if (!$('provider').options.length) $('provider').append(...state.providers.map((item) => el('option', { value: item.id }, item.label)));
   $('provider').value = settings.provider;
 

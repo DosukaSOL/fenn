@@ -96,6 +96,15 @@ test('reports avoid trader jargon', () => {
   }
 });
 
+test('buzz describes the last hour and never touches the verdict', () => {
+  const hour = { price: 12, holders: 2, volume: 40, netBuyers: 60, realBuyers: 80 };
+  assert.equal(run({ jupiter: { hour } }).buzz.id, 'hot');
+  assert.equal(run({ jupiter: { hour: { ...hour, realBuyers: 2 } } }).buzz.id, 'steady');
+  assert.equal(run({ jupiter: { hour: { ...hour, netBuyers: -5, price: -20 } } }).buzz.id, 'cooling');
+  assert.equal(run().buzz, null);
+  assert.deepEqual(run({ jupiter: { hour } }).verdict, run().verdict);
+});
+
 test('links are built from the address alone and always https', () => {
   for (const link of run().links) {
     assert.ok(link.url.startsWith('https://'));

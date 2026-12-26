@@ -67,6 +67,18 @@ test('unknown or silly settings are dropped', () => {
   assert.deepEqual(sanitize({ show: 'always', mode: 'x', aiBase: 'http://evil.example', provider: '__proto__', extra: 1, models: { nope: 'm' } }), { show: 'always' });
 });
 
+test('every choice in the settings screen is a value the app accepts', () => {
+  const html = read('src/renderer/panel.html');
+  const { DEFAULTS } = require('../src/main/settings');
+  const picks = [...html.matchAll(/<select data-setting="(\w+)">(.*?)<\/select>/g)];
+  assert.ok(picks.length >= 10);
+  for (const [, key, options] of picks) {
+    const values = [...options.matchAll(/value="([^"]*)"/g)].map((match) => (typeof DEFAULTS[key] === 'number' ? Number(match[1]) : match[1]));
+    assert.ok(values.includes(DEFAULTS[key]), `${key} offers its default`);
+    for (const value of values) assert.deepEqual(sanitize({ [key]: value }), { [key]: value });
+  }
+});
+
 test('windows stay sealed: strict page policy, no HTML from data, no code from strings', () => {
   for (const page of ['pet.html', 'panel.html']) {
     const html = read(`src/renderer/${page}`);

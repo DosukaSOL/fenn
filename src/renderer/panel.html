@@ -37,8 +37,11 @@
 
     <section id="tab-finds" role="tabpanel" hidden>
       <h1>What he found</h1>
-      <p id="status" class="quiet"></p>
-      <ul id="finds"></ul>
+      <div class="status"><p id="status" class="quiet"></p><button type="button" id="scan-now">Scan now</button></div>
+      <ul id="finds" class="list"></ul>
+      <h2>Your list</h2>
+      <p class="quiet">He checks these every minute and speaks up when one drops by a third, doubles, or loses its pool.</p>
+      <ul id="watching" class="list"></ul>
       <h2>His scorecard</h2>
       <p class="quiet">What happened to the coins he liked, next to the ones he turned down. If his picks don't do better, don't trust them.</p>
       <table id="score"></table>
@@ -48,30 +51,35 @@
       <h1>Settings</h1>
 
       <fieldset>
-        <legend>Show Fenn on my screen</legend>
-        <label><input type="radio" name="show" value="always"> Always</label>
-        <label><input type="radio" name="show" value="finds"> Only when he finds something</label>
-        <label><input type="radio" name="show" value="off"> Off <small>He stops watching the market too</small></label>
+        <legend>On your screen</legend>
+        <label class="pick"><span>Show Fenn <small>Off pauses everything</small></span><select data-setting="show"><option value="always">Always</option><option value="finds">Only when he has news</option><option value="off">Off</option></select></label>
+        <label class="pick"><span>His size</span><select data-setting="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+        <label class="line"><input type="checkbox" data-setting="onTop"> Keep him on top of other windows</label>
       </fieldset>
 
       <fieldset>
-        <legend>What he checks</legend>
-        <label><input type="radio" name="mode" value="auto"> The whole market, all the time</label>
-        <label><input type="radio" name="mode" value="manual"> Only addresses I give him</label>
+        <legend>When he finds something</legend>
+        <label class="pick"><span>How he tells you</span><select data-setting="alert"><option value="small">Small note with the CA</option><option value="normal">Speech bubble</option><option value="full">Open the full report</option></select></label>
+        <label class="pick"><span>His message stays</span><select data-setting="stay"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="10">10 minutes</option><option value="0">Until I close it</option></select></label>
+        <label class="line"><input type="checkbox" data-setting="sound"> Play a soft chime</label>
       </fieldset>
 
       <fieldset>
-        <legend>How picky he is</legend>
-        <label><input type="radio" name="pickiness" value="relaxed"> Relaxed <small>More finds, more risk</small></label>
-        <label><input type="radio" name="pickiness" value="normal"> Normal</label>
-        <label><input type="radio" name="pickiness" value="strict"> Strict <small>Few finds, bigger coins</small></label>
+        <legend>Watching the market</legend>
+        <label class="pick"><span>What he checks</span><select data-setting="mode"><option value="auto">The whole market</option><option value="manual">Only what I give him</option></select></label>
+        <label class="pick"><span>How often he sweeps</span><select data-setting="pace"><option value="live">Non-stop</option><option value="1">Every minute</option><option value="3">Every 3 minutes</option><option value="10">Every 10 minutes</option><option value="30">Every half hour</option></select></label>
+        <label class="pick"><span>Coins checked closely per sweep</span><select data-setting="depth"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
+        <p class="quiet" id="pace-note"></p>
       </fieldset>
 
       <fieldset>
-        <legend>His size</legend>
-        <label><input type="radio" name="size" value="small"> Small</label>
-        <label><input type="radio" name="size" value="medium"> Medium</label>
-        <label><input type="radio" name="size" value="large"> Large</label>
+        <legend>Which coins he may bring you</legend>
+        <label class="pick"><span>How picky he is</span><select data-setting="pickiness"><option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="strict">Strict</option></select></label>
+        <label class="pick"><span>Youngest coin</span><select data-setting="minAge"><option value="5">5 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440">1 day</option><option value="10080">1 week</option></select></label>
+        <label class="pick"><span>Smallest total value</span><select data-setting="minCap"><option value="0">Any</option><option value="50000">$50K</option><option value="250000">$250K</option><option value="1000000">$1M</option><option value="10000000">$10M</option></select></label>
+        <label class="pick"><span>Biggest total value</span><select data-setting="maxCap"><option value="250000">$250K</option><option value="1000000">$1M</option><option value="10000000">$10M</option><option value="100000000">$100M</option><option value="0">Any</option></select></label>
+        <label class="line"><input type="checkbox" data-setting="hotOnly"> Only coins that are heating up <small>Fewer finds</small></label>
+        <p class="quiet" id="filter-note" role="status"></p>
       </fieldset>
 
       <fieldset>
@@ -98,7 +106,9 @@
         <div id="jupiter" class="field"></div>
       </details>
 
-      <label class="line"><input type="checkbox" id="start"> Start Fenn with my computer</label>
+      <label class="line"><input type="checkbox" data-setting="shortcut"> Check a copied address with <b id="keys">Ctrl+Shift+F</b></label>
+      <p class="quiet" id="shortcut-note" role="status"></p>
+      <label class="line"><input type="checkbox" data-setting="startWithComputer"> Start Fenn with my computer</label>
 
       <footer class="quiet">
         <p id="keys-note"></p>

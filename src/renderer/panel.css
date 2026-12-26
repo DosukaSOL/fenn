@@ -24,6 +24,9 @@ main button:disabled { opacity: .55; cursor: default; }
 #big-fenn { width: 210px; margin: 0 auto 18px; }
 
 /* The report */
+.buzz { display: inline-block; margin: 14px 0 0; font-size: 15px; } .buzz b { margin-right: 6px; } .buzz.hot b { color: var(--amber); } .buzz span { color: var(--mist); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tools button:not(.link, .plain) { min-height: 38px; padding: 0 14px; font-size: 14.5px; }
 #report { margin-top: 26px; }
 .coin { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--mist); }
 .coin b { color: var(--cream); font-size: 17px; overflow-wrap: anywhere; }
@@ -49,18 +52,24 @@ main button:disabled { opacity: .55; cursor: default; }
 .open button:not(.link, .plain) { min-height: 34px; padding: 0 13px; font-size: 14px; }
 
 /* Finds */
-#finds { margin: 0; padding: 0; list-style: none; }
-#finds li { border-top: 1px solid var(--dusk-line); }
-#finds button { display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 13px 0; text-align: left; background: none; border: 0; }
-#finds b { overflow-wrap: anywhere; } #finds small { flex: none; color: var(--mist); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { border-top: 1px solid var(--dusk-line); }
+.list button { display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 13px 0; text-align: left; background: none; border: 0; }
+.list b { overflow-wrap: anywhere; } .list small { flex: none; color: var(--mist); }
 .empty { padding: 6px 0 10px; color: var(--mist); border: 0 !important; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 9px 0; text-align: left; border-top: 1px solid var(--dusk-line); font-weight: 400; }
 thead th { color: var(--mist); font-size: 13px; border: 0; }
 
+.status { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; } .status p { margin: 0; }
+.up { color: var(--sage) !important; } .down { color: var(--coral) !important; }
+
 /* Settings */
-fieldset { margin: 20px 0 0; padding: 0; border: 0; }
-legend { padding: 0 0 4px; font-size: 17px; font-weight: 650; }
+.pick { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; padding: 5px 0 !important; }
+.pick select { flex: none; width: 212px; height: 38px; }
+.pick small { display: block; margin: 0; }
+fieldset { margin: 26px 0 0; padding: 0; border: 0; }
+legend { padding: 0 0 6px; font-size: 18px; font-weight: 650; }
 fieldset > label:not(.field), .line { display: block; padding: 6px 0; }
 input[type=radio], input[type=checkbox] { width: 17px; height: 17px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--sand); }
 label small { color: var(--mist); font-size: 13px; margin-left: 4px; }

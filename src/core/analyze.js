@@ -8,6 +8,7 @@ const { isAddress } = require('./address');
 const { cleanName } = require('./text');
 const { runChecks } = require('./checks');
 const { decide } = require('./verdict');
+const { buzz } = require('./buzz');
 
 const VENUES = {
   pumpfun: 'Pump.fun', pumpswap: 'PumpSwap', raydium: 'Raydium', meteora: 'Meteora', meteoradbc: 'Meteora',
@@ -38,6 +39,7 @@ function buildReport(mint, facts, now = Date.now()) {
     checkedAt: now,
     verdict: decide(checks),
     checks,
+    buzz: buzz(jup),
     numbers: {
       price: market?.price ?? null,
       marketCap: market?.marketCap ?? jup?.marketCap ?? null,

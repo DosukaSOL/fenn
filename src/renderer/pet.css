@@ -14,6 +14,15 @@ html, body { height: 100%; overflow: hidden; background: transparent; user-selec
 #title { display: block; font-size: 16px; line-height: 1.25; padding-right: 20px; overflow-wrap: anywhere; }
 #text { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 #more { padding: 5px 13px; font-size: 13.5px; font-weight: 650; color: var(--cream); background: var(--ink); border: 0; border-radius: 99px; }
+#address { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; padding: 6px 7px 6px 12px; font-size: 13px; background: #fff; border: 2px solid var(--ink); border-radius: 10px; }
+#address code { font: 500 13px ui-monospace, "Cascadia Mono", Menlo, monospace; }
+#address b { padding: 2px 9px; font-weight: 650; color: var(--ink); background: var(--sand); border-radius: 7px; }
+/* The small note: name, score and an address to copy. Click the name for more. */
+.note { width: auto !important; min-width: 226px; padding: 9px 12px 11px !important; }
+.note #text { margin: 1px 0 7px; font-size: 13px; -webkit-line-clamp: 2; }
+.note #address { margin: 0; }
+.note #title { font-size: 15px; cursor: pointer; }
+.note #more { display: none; }
 #close { position: absolute; top: 5px; right: 7px; width: 26px; height: 26px; padding: 0; font-size: 20px; line-height: 1; background: none; border: 0; }
 #bubble :focus-visible { outline-color: var(--ink); }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.94); } }

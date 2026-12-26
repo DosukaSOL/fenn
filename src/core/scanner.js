@@ -26,13 +26,14 @@ const PICKINESS = {
 const HOUR = 3600000;
 
 /** Cheap first look, so the slow full check is only spent on coins that could pass it. */
-function worthALook(market, picky, { maxMarketCap = 100e6, now = Date.now() } = {}) {
+function worthALook(market, picky, { minAge = HOUR / 2, minMarketCap = 0, maxMarketCap = 100e6, now = Date.now() } = {}) {
   if (!market) return false;
   const old = market.createdAt ? now - market.createdAt : null;
   return (market.liquidity || 0) >= picky.minLiquidity
     && (market.volume24h || 0) >= picky.minVolume
     && (market.marketCap || Infinity) <= maxMarketCap
-    && (old === null || old >= HOUR / 2)
+    && (market.marketCap || 0) >= minMarketCap
+    && (old === null || old >= minAge)
     && (market.change1h === null || (market.change1h > -30 && market.change1h < 200))
     // Turning the whole pool over a hundred times a day is what volume bots do.
     && (market.volume24h || 0) <= (market.liquidity || 0) * 100
@@ -40,12 +41,15 @@ function worthALook(market, picky, { maxMarketCap = 100e6, now = Date.now() } = 
 }
 
 class Scanner {
-  constructor({ client, chain, pickiness = 'normal', perRound = 3 }) {
+  constructor({ client, chain, pickiness = 'normal', perRound = 3, filters = {}, hotOnly = false, skip = [] }) {
     this.client = client;
     this.chain = chain;
     this.picky = PICKINESS[pickiness] || PICKINESS.normal;
     this.perRound = perRound;
-    this.seen = new Map();
+    this.filters = filters;
+    this.hotOnly = hotOnly;
+    // Coins that need no second look for a while, such as today's earlier finds.
+    this.seen = new Map(skip.map((mint) => [mint, Date.now() + 24 * HOUR]));
   }
 
   async candidates() {
@@ -69,7 +73,7 @@ class Scanner {
     const fresh = [...votes.keys()].filter((mint) => !this.seen.has(mint)).sort((a, b) => votes.get(b) - votes.get(a)).slice(0, 300);
     const markets = await dexscreener.tokens(this.client, fresh);
     const shortlist = fresh
-      .filter((mint) => worthALook(markets.get(mint), this.picky, { now }))
+      .filter((mint) => worthALook(markets.get(mint), this.picky, { ...this.filters, now }))
       .sort((a, b) => votes.get(b) - votes.get(a) || markets.get(b).volume24h - markets.get(a).volume24h)
       .slice(0, this.perRound);
 
@@ -80,7 +84,8 @@ class Scanner {
       try {
         const report = await analyze(mint, { client: this.client, chain: this.chain, known: markets.get(mint) });
         checked += 1;
-        const good = report.verdict.id === 'clean' && report.verdict.score >= this.picky.minScore;
+        const good = report.verdict.id === 'clean' && report.verdict.score >= this.picky.minScore
+          && (!this.hotOnly || report.buzz?.id === 'hot');
         this.seen.set(mint, now + (good ? 24 : 1) * HOUR);
         if (shouldStop()) break;
         onReport(report);
