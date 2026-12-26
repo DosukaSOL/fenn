@@ -1,26 +1,41 @@
 name: Release
-# Pushing a tag such as v1.0.0 builds the installers here, in public, and publishes them.
+# Press "Run workflow" to build the installers here, in public, and publish the
+# version that is written in package.json.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency: release
 
 jobs:
   draft:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
       - run: npm test
-      - run: gh release create "$TAG" --draft --title "Fenn ${TAG#v}" --notes-file .github/release-notes.md
+      - id: version
+        run: echo "tag=v$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Start a draft release
+        run: |
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "::error::$TAG is already published. Raise the version in package.json first."
+            exit 1
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Fenn ${TAG#v}" --notes-file .github/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
 
   build:
     needs: draft
@@ -34,29 +49,33 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
       - run: npm ci
       - run: npm run build
+      - if: runner.os != 'Linux'
+        run: npm run smoke
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run smoke
       - name: Add the installers and their checksums to the release
         run: |
           cd dist
-          files=$(ls Fenn-*.exe Fenn-*.dmg Fenn-*.AppImage 2>/dev/null || true)
-          test -n "$files"
-          node -e 'const c=require("crypto"),f=require("fs");for(const n of process.argv.slice(1))console.log(c.createHash("sha256").update(f.readFileSync(n)).digest("hex")+"  "+n)' $files > "checksums-$RUNNER_OS.txt"
-          gh release upload "$TAG" $files "checksums-$RUNNER_OS.txt" --clobber
+          shopt -s nullglob
+          files=(Fenn-*.exe Fenn-*.dmg Fenn-*.AppImage)
+          test "${#files[@]}" -gt 0
+          node -e 'const c=require("crypto"),f=require("fs");for(const n of process.argv.slice(1))console.log(c.createHash("sha256").update(f.readFileSync(n)).digest("hex")+"  "+n)' "${files[@]}" > "checksums-$RUNNER_OS.txt"
+          gh release upload "$TAG" "${files[@]}" "checksums-$RUNNER_OS.txt" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.draft.outputs.tag }}
 
   publish:
-    needs: build
+    needs: [draft, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -65,4 +84,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.draft.outputs.tag }}
