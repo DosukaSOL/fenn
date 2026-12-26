@@ -80,7 +80,7 @@ async function analyze(mint, { client, chain, known, onStep = () => {} }) {
   const [trades, sale, twins] = await Promise.all([
     market?.pool ? quiet('GeckoTerminal', geckoterminal.trades(client, market.pool)) : null,
     market?.price ? quiet('test sale', jupiter.testSale(client, mint, { price: market.price, decimals: rules?.decimals })) : null,
-    market?.symbol ? quiet('ticker search', dexscreener.twins(client, mint, market.symbol, market.liquidity)) : null,
+    market?.symbol ? quiet('ticker search', dexscreener.twins(client, mint, market)) : null,
   ]);
 
   onStep('Replaying the launch');

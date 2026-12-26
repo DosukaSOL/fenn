@@ -14,7 +14,7 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,3 +23,5 @@ jobs:
         with:
           node-version: 22
       - run: npm run live
+        env:
+          COINS: 14

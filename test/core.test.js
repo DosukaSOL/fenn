@@ -7,7 +7,7 @@ const { cleanName, age, percent, money } = require('../src/core/text');
 const { DataClient, DATA_HOSTS } = require('../src/core/http');
 const { Chain } = require('../src/core/sources/chain');
 const { read: readRug } = require('../src/core/sources/rugcheck');
-const { mergePairs } = require('../src/core/sources/dexscreener');
+const { mergePairs, twins } = require('../src/core/sources/dexscreener');
 const { testSale } = require('../src/core/sources/jupiter');
 const { inspectTrades } = require('../src/core/volume');
 const { Record } = require('../src/core/record');
@@ -84,6 +84,13 @@ test('DexScreener: other coins are ignored and pools are added up', () => {
   assert.equal(market.liquidity, 55);
   assert.equal(market.pool, 'p50');
   assert.equal(market.sells24h, 4);
+});
+
+test('a twin with a big but dead pool is not mistaken for the original', async () => {
+  const pair = (address, usd, h24) => ({ chainId: 'solana', baseToken: { address, symbol: 'Bonk' }, liquidity: { usd }, volume: { h24 } });
+  const ask = (pairs) => twins({ get: async () => ({ pairs }) }, MINT, { symbol: 'BONK', liquidity: 200000, volume24h: 500000 });
+  assert.deepEqual(await ask([pair('fake', 9e9, 3), pair(MINT, 1, 1)]), { count: 1, biggerExists: false });
+  assert.deepEqual(await ask([pair('real', 5e6, 9e6)]), { count: 1, biggerExists: true });
 });
 
 test('a test sale measures what is lost by selling', async () => {

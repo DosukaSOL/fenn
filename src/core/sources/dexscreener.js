@@ -63,8 +63,12 @@ async function tokens(client, mints) {
   return result;
 }
 
-/** Other Solana coins using the same ticker, and whether one of them is clearly the bigger original. */
-async function twins(client, mint, symbol, liquidity) {
+/**
+ * Other Solana coins using the same ticker, and whether one is clearly the
+ * original. A pool's size is easy to fake, so a bigger twin only counts when
+ * people really trade it as well.
+ */
+async function twins(client, mint, { symbol, liquidity, volume24h }) {
   const wanted = String(symbol || '').trim().toLowerCase();
   if (!wanted || wanted.length > 20) return null;
   const reply = await client.get(`${BASE}/latest/dex/search?q=${encodeURIComponent(wanted)}`);
@@ -73,10 +77,14 @@ async function twins(client, mint, symbol, liquidity) {
     const token = pair?.baseToken;
     if (pair?.chainId !== 'solana' || !token || token.address === mint) continue;
     if (String(token.symbol || '').trim().toLowerCase() !== wanted) continue;
-    others.set(token.address, Math.max(others.get(token.address) || 0, num(pair.liquidity?.usd) || 0));
+    const twin = others.get(token.address) || { pool: 0, traded: 0 };
+    twin.pool += num(pair.liquidity?.usd) || 0;
+    twin.traded += num(pair.volume?.h24) || 0;
+    others.set(token.address, twin);
   }
-  const biggest = Math.max(0, ...others.values());
-  return { count: others.size, biggerExists: biggest > Math.max(20000, (liquidity || 0) * 3) };
+  const bigger = [...others.values()].some((twin) => (
+    twin.pool > Math.max(20000, (liquidity || 0) * 3) && twin.traded > Math.max(20000, (volume24h || 0) / 2)));
+  return { count: others.size, biggerExists: bigger };
 }
 
 async function boosted(client) {

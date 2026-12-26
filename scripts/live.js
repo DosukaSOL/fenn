@@ -32,7 +32,7 @@ async function main() {
   expect(!report.failed.includes('GeckoTerminal'), 'GeckoTerminal gives recent trades');
   expect(status.selling !== 'bad' && !report.failed.includes('test sale'), 'a test sale can be priced');
 
-  const scanner = new Scanner({ client, chain, pickiness: 'relaxed', perRound: 3 });
+  const scanner = new Scanner({ client, chain, pickiness: 'relaxed', perRound: Number(process.env.COINS) || 3 });
   const seen = [];
   const result = await scanner.round({ onReport: (item) => seen.push(item) });
   console.log(`\nMarket sweep: ${JSON.stringify(result)}`);
@@ -42,6 +42,8 @@ async function main() {
   }
   expect(result.sources >= 3, `coins come in from at least 3 of 4 places (${result.sources})`);
   expect(result.looked > 50, 'the sweep hears more than 50 coins');
+
+  expect(status.copycat === 'good', 'the original is not mistaken for a copy');
 
   if (problems.length) process.exitCode = 1;
 }
