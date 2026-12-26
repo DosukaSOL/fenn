@@ -35,7 +35,7 @@ A bundle is one person buying with many wallets in the instant a coin launches. 
 - **Who paid for the wallets.** Three or more funded by one source count as one person.
 - **What they still hold.** Insiders who already sold are less dangerous than insiders who are waiting.
 
-Busy older coins have too much history to walk back. He then relies on RugCheck's map of connected wallets and says so.
+Busy coins often have too much history to walk back over the free public connection. Adding your own in Settings lets him go much further. Otherwise he relies on RugCheck's map of connected wallets and says so.
 
 ## Hidden owners
 

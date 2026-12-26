@@ -24,4 +24,4 @@ jobs:
           node-version: 22
       - run: npm run live
         env:
-          COINS: 14
+          COINS: 40

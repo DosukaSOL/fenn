@@ -85,7 +85,7 @@ class Chain {
    * still hold. That is what traders call "bundling". Returns null when the coin
    * has too much history to walk back.
    */
-  async launch(address, { maxPages = 6, maxTransactions = 14, maxTrace = 6 } = {}) {
+  async launch(address, { maxPages = this.url === DEFAULT_RPC ? 8 : 60, maxTransactions = 14, maxTrace = 6 } = {}) {
     const history = await this.beginning(address, maxPages);
     if (!history) return null;
 

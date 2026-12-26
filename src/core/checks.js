@@ -113,7 +113,7 @@ const CHECKS = [
     const old = ageOf(facts);
     // A known trick: split the supply over hundreds of wallets so the top 10 looks harmless.
     if (rug?.linkedWallets >= 100 && old !== null && old < 7 * DAY) {
-      return say('bad', `It's hidden. ${count(rug.linkedWallets)} wallets passed coins between each other, a trick to make one big owner look like a crowd.`, 34);
+      return say('bad', `I don't trust the numbers. ${count(rug.linkedWallets)} wallets passed coins between each other. That is often one big owner dressed up as a crowd.`, 34);
     }
     if (top > 50) return say('bad', `Yes. The 10 biggest wallets own ${percent(top)}. If they sell, it's over.`, 32);
     if (top > 30) return say('warn', `Somewhat. The 10 biggest wallets own ${percent(top)}.`, 14);
