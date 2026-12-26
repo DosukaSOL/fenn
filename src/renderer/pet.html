@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Fenn</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="fenn-character.css">
+  <link rel="stylesheet" href="pet.css">
+</head>
+<body>
+  <div id="stage">
+    <section id="bubble" class="solid" hidden role="status">
+      <button id="close" type="button" aria-label="Dismiss">×</button>
+      <strong id="title"></strong>
+      <p id="text"></p>
+      <button id="more" type="button">See why</button>
+    </section>
+    <div id="fenn" class="solid"></div>
+  </div>
+  <script src="fenn-character.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

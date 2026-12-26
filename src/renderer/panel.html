@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Fenn</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="fenn-character.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <div id="mascot" aria-hidden="true"></div>
+    <nav role="tablist" aria-label="Sections">
+      <button type="button" role="tab" data-tab="check">Check</button>
+      <button type="button" role="tab" data-tab="finds">Finds</button>
+      <button type="button" role="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-check" role="tabpanel">
+      <form id="check-form">
+        <label for="address">Paste a coin's address (CA) or a link to it</label>
+        <div class="row">
+          <input id="address" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here">
+          <button class="primary" type="submit">Check it</button>
+        </div>
+      </form>
+      <div id="empty">
+        <div id="big-fenn" aria-hidden="true"></div>
+        <p>Copy a coin's address from any trading site and give it to me. I'll tell you if something smells off.</p>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <div id="report" hidden></div>
+    </section>
+
+    <section id="tab-finds" role="tabpanel" hidden>
+      <h1>What he found</h1>
+      <p id="status" class="quiet"></p>
+      <ul id="finds"></ul>
+      <h2>His scorecard</h2>
+      <p class="quiet">What happened to the coins he liked, next to the ones he turned down. If his picks don't do better, don't trust them.</p>
+      <table id="score"></table>
+    </section>
+
+    <section id="tab-settings" role="tabpanel" hidden>
+      <h1>Settings</h1>
+
+      <fieldset>
+        <legend>Show Fenn on my screen</legend>
+        <label><input type="radio" name="show" value="always"> Always</label>
+        <label><input type="radio" name="show" value="finds"> Only when he finds something</label>
+        <label><input type="radio" name="show" value="off"> Off <small>He stops watching the market too</small></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>What he checks</legend>
+        <label><input type="radio" name="mode" value="auto"> The whole market, all the time</label>
+        <label><input type="radio" name="mode" value="manual"> Only addresses I give him</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>How picky he is</legend>
+        <label><input type="radio" name="pickiness" value="relaxed"> Relaxed <small>More finds, more risk</small></label>
+        <label><input type="radio" name="pickiness" value="normal"> Normal</label>
+        <label><input type="radio" name="pickiness" value="strict"> Strict <small>Few finds, bigger coins</small></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>His size</legend>
+        <label><input type="radio" name="size" value="small"> Small</label>
+        <label><input type="radio" name="size" value="medium"> Medium</label>
+        <label><input type="radio" name="size" value="large"> Large</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Give him an AI brain (optional)</legend>
+        <p class="quiet">An AI can put reports in its own words and answer your questions. It never changes the verdict.</p>
+        <label class="field">Which one <select id="provider"></select></label>
+        <div id="custom" class="field" hidden>
+          <label for="base">Its web address</label>
+          <div class="row"><input id="base" placeholder="https://…/v1" spellcheck="false" autocomplete="off"><button type="button" id="save-base">Save</button></div>
+        </div>
+        <div id="ai-key" class="field" hidden></div>
+        <div id="ai-model" class="field" hidden>
+          <label for="model">Model</label>
+          <div class="row"><input id="model" list="models" spellcheck="false" autocomplete="off" placeholder="Pick or type a model"><button type="button" id="load-models">Show list</button></div>
+          <datalist id="models"></datalist>
+        </div>
+        <p id="ai-note" class="quiet" role="status"></p>
+      </fieldset>
+
+      <details>
+        <summary>For speed: your own connections</summary>
+        <p class="quiet">Fenn works without these. With them he checks faster and can look further back.</p>
+        <div id="rpc" class="field"></div>
+        <div id="jupiter" class="field"></div>
+      </details>
+
+      <label class="line"><input type="checkbox" id="start"> Start Fenn with my computer</label>
+
+      <footer class="quiet">
+        <p id="keys-note"></p>
+        <p>Fenn has no wallet and can't trade. <button type="button" class="link" data-page="privacy">What he sends, and where</button> · <button type="button" class="link" data-page="repo">Source code</button> · <span id="version"></span></p>
+      </footer>
+    </section>
+  </main>
+
+  <script src="fenn-character.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{
+  "name": "fenn",
+  "productName": "Fenn",
+  "version": "1.0.0",
+  "description": "A desktop fox that checks Solana memecoins and explains the risks in plain words.",
+  "license": "MIT",
+  "author": "The Fenn contributors",
+  "homepage": "https://dosukasol.github.io/fenn/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DosukaSOL/fenn.git"
+  },
+  "private": true,
+  "main": "src/main/main.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "live": "node scripts/live.js",
+    "site": "node scripts/site.js",
+    "build": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "io.github.dosukasol.fenn",
+    "productName": "Fenn",
+    "artifactName": "Fenn-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Finance",
+      "maintainer": "The Fenn contributors"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "semver": "^7.8.6",
+      "tar": "^8.0.2"
+    },
+    "node-gyp": {
+      "tar": "^8.0.2"
+    }
+  }
+}

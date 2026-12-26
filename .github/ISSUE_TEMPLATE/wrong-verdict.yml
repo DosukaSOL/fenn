@@ -1,0 +1,23 @@
+name: Fenn got a coin wrong
+description: He missed a trap, or scared you for nothing
+body:
+  - type: input
+    id: address
+    attributes:
+      label: Coin address
+    validations:
+      required: true
+  - type: dropdown
+    id: said
+    attributes:
+      label: What did he say?
+      options: ["Looks clean", "Be careful", "Stay away", "Can't tell"]
+    validations:
+      required: true
+  - type: textarea
+    id: truth
+    attributes:
+      label: What was really going on?
+      description: Links to charts or transactions help a lot. Never share a secret phrase or an API key.
+    validations:
+      required: true

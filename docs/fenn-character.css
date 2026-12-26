@@ -1,0 +1,112 @@
+/* Fenn's look and movement. Every mood is a set of loops on the same puppet. */
+.fenn {
+  --ink: #10243c; --sand: #e6ba89; --shade: #cf9c6b; --shade-deep: #a9764c;
+  --cream: #fdebd0; --coral: #e2615b; --coral-deep: #cb4745;
+  display: block; width: 100%; height: auto; overflow: visible;
+}
+.fenn .sand { fill: var(--sand); }
+.fenn .shade { fill: var(--shade); }
+.fenn .shade-deep { fill: var(--shade-deep); }
+.fenn .cream { fill: var(--cream); }
+.fenn .coral { fill: var(--coral); }
+.fenn .coral-deep { fill: var(--coral-deep); }
+.fenn .ink { fill: var(--ink); }
+.fenn path.line { stroke: var(--ink); stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+.fenn path.line:not(.sand) { fill: none; }
+.fenn path.line.thin { stroke-width: 6.5; }
+.fenn .detail, .fenn .lid, .fenn .mouth, .fenn .brow { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.fenn .detail { stroke-width: 5.5; }
+.fenn .toes { stroke-width: 4.5; }
+.fenn .lid { stroke-width: 9; }
+.fenn .brow { stroke-width: 7; }
+.fenn .mouth { stroke-width: 4.5; }
+.fenn .ringed { stroke: var(--ink); stroke-width: 6; }
+.fenn-shadow { fill: var(--ink); opacity: .16; }
+.fenn-sound path { fill: none; stroke: var(--coral); stroke-width: 7; stroke-linecap: round; }
+.fenn-zzz path { fill: none; stroke: var(--cream); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; }
+.fenn-zzz { filter: drop-shadow(0 0 1.5px var(--ink)) drop-shadow(0 0 1.5px var(--ink)); }
+
+/* Which face parts each mood shows */
+.fenn-eyes, .fenn .mouth, .fenn .mouth-o, .fenn-sound, .fenn-zzz { display: none; }
+.fenn[data-mood=idle] :is(.eye-flat, .mouth-flat),
+.fenn[data-mood=scan] :is(.eye-flat, .mouth-flat, .fenn-sound),
+.fenn[data-mood=found] :is(.eye-open, .mouth-smile),
+.fenn[data-mood=danger] :is(.eye-worry, .mouth-wobble),
+.fenn[data-mood=sleep] :is(.eye-shut, .mouth-o, .fenn-zzz),
+.fenn[data-mood=happy] :is(.eye-smile, .mouth-smile) { display: inline; }
+
+/* Joints */
+.fenn g { transform-box: view-box; }
+.fenn-all { transform-origin: 300px 496px; }
+.fenn-body { transform-origin: 300px 496px; }
+.fenn-head { transform-origin: 280px 388px; }
+.fenn-tail { transform-origin: 392px 466px; }
+.fenn-ear-l { transform-origin: 208px 262px; }
+.fenn-ear-r { transform-origin: 354px 262px; }
+.fenn-eyes { transform-origin: 265px 318px; }
+
+.fenn-body { animation: fenn-breathe 3.6s ease-in-out infinite; }
+.fenn-head { animation: fenn-nod 3.6s ease-in-out infinite; }
+.fenn-ear { animation: fenn-ride 3.6s ease-in-out infinite; }
+.fenn-tail { animation: fenn-tail 5s ease-in-out infinite; }
+.eye-flat, .eye-open { animation: fenn-blink 5.2s linear infinite; }
+
+@keyframes fenn-breathe { 50% { transform: scaleY(1.014); } }
+@keyframes fenn-nod { 50% { transform: translateY(-2.5px); } }
+@keyframes fenn-ride { 50% { transform: translateY(-2.5px); } }
+@keyframes fenn-tail { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(5deg); } }
+@keyframes fenn-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+
+/* idle: a lazy ear flick now and then */
+.fenn[data-mood=idle] .fenn-ear-l { animation: fenn-flick-l 7s ease-in-out infinite; }
+@keyframes fenn-flick-l { 0%, 78%, 88%, 100% { transform: rotate(0); } 80%, 84% { transform: rotate(-9deg); } 82% { transform: rotate(4deg); } }
+
+/* scan: ears swivel like dishes, eyes sweep */
+.fenn[data-mood=scan] .fenn-ear-l { animation: fenn-dish-l 2.8s ease-in-out infinite; }
+.fenn[data-mood=scan] .fenn-ear-r { animation: fenn-dish-r 2.8s ease-in-out infinite; }
+.fenn[data-mood=scan] .fenn-pupils { animation: fenn-look 2.8s ease-in-out infinite; }
+.fenn[data-mood=scan] .fenn-head { animation: fenn-listen 5.6s ease-in-out infinite; }
+.fenn[data-mood=scan] .fenn-sound path { animation: fenn-ping 1.4s ease-out infinite; }
+.fenn[data-mood=scan] .fenn-sound path + path { animation-delay: .7s; }
+@keyframes fenn-dish-l { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes fenn-dish-r { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } }
+@keyframes fenn-look { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(7px); } }
+@keyframes fenn-listen { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes fenn-ping { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+
+/* found: a hop and a proper tail wag */
+.fenn[data-mood=found] .fenn-all { animation: fenn-hop 1.5s cubic-bezier(.3, 0, .4, 1) infinite; }
+.fenn[data-mood=found] .fenn-tail { animation: fenn-wag .5s ease-in-out infinite; }
+.fenn[data-mood=found] .fenn-ear-l { animation: fenn-perk-l 1.5s ease-out infinite; }
+.fenn[data-mood=found] .fenn-ear-r { animation: fenn-perk-r 1.5s ease-out infinite; }
+@keyframes fenn-hop { 0%, 40%, 100% { transform: none; } 8% { transform: scale(1.04, .94); } 20% { transform: translateY(-16px) scale(.98, 1.03); } 32% { transform: scale(1.03, .97); } }
+@keyframes fenn-wag { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(10deg); } }
+@keyframes fenn-perk-l { 0%, 45%, 100% { transform: rotate(7deg); } 22% { transform: rotate(-3deg); } }
+@keyframes fenn-perk-r { 0%, 45%, 100% { transform: rotate(-7deg); } 22% { transform: rotate(3deg); } }
+
+/* danger: ears down, small shiver, tail tucked */
+.fenn[data-mood=danger] .fenn-ear-l { animation: none; transform: rotate(-24deg) scaleY(.92); }
+.fenn[data-mood=danger] .fenn-ear-r { animation: none; transform: rotate(24deg) scaleY(.92); }
+.fenn[data-mood=danger] .fenn-all { animation: fenn-shiver 1.6s linear infinite; }
+.fenn[data-mood=danger] .fenn-tail { animation: none; transform: rotate(16deg) scale(.94); }
+@keyframes fenn-shiver { 0%, 40%, 100% { transform: none; } 5%, 15%, 25%, 35% { transform: translateX(-2.5px); } 10%, 20%, 30% { transform: translateX(2.5px); } }
+
+/* sleep: heavy ears, slow breath */
+.fenn[data-mood=sleep] .fenn-body { animation-duration: 5.5s; }
+.fenn[data-mood=sleep] .fenn-head { animation: fenn-doze 5.5s ease-in-out infinite; }
+.fenn[data-mood=sleep] .fenn-ear-l { animation: none; transform: translateY(7px) rotate(-17deg); }
+.fenn[data-mood=sleep] .fenn-ear-r { animation: none; transform: translateY(7px) rotate(17deg); }
+.fenn[data-mood=sleep] .fenn-zzz path { animation: fenn-zed 5.5s ease-in-out infinite; opacity: 0; }
+.fenn[data-mood=sleep] .fenn-zzz path:nth-child(2) { animation-delay: .6s; }
+.fenn[data-mood=sleep] .fenn-zzz path:nth-child(3) { animation-delay: 1.2s; }
+@keyframes fenn-doze { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(4px); } }
+@keyframes fenn-zed { 0%, 15% { opacity: 0; } 35%, 60% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+/* happy: small sway */
+.fenn[data-mood=happy] .fenn-head { animation: fenn-listen 2.4s ease-in-out infinite; }
+.fenn[data-mood=happy] .fenn-tail { animation: fenn-wag .9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fenn * { animation: none !important; }
+  .fenn[data-mood=sleep] .fenn-zzz path { opacity: 1; }
+}

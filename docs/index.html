@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Fenn: a desktop fox that checks Solana memecoins</title>
+  <meta name="description" content="Fenn sits on your screen, listens to the Solana memecoin market and tells you in plain words which coins look like a trap. Free and open source.">
+  <meta property="og:title" content="Fenn: big ears for bad coins">
+  <meta property="og:description" content="A desktop fox that checks Solana memecoins and explains the risks in plain words. Free and open source.">
+  <meta property="og:image" content="https://dosukasol.github.io/fenn/social.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#34598a">
+  <link rel="icon" href="icon.png">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fenn-character.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="wind" aria-hidden="true"></canvas>
+
+  <header class="hero">
+    <div class="stars" aria-hidden="true"></div>
+    <nav>
+      <a class="logo" href="#top" id="top">Fenn</a>
+      <div><a href="#checks">What he checks</a><a href="#safe">Is it safe?</a><a href="https://github.com/DosukaSOL/fenn">GitHub</a></div>
+    </nav>
+    <div class="pitch">
+      <h1>Big ears for bad coins.</h1>
+      <p>Fenn is a small fox who lives on your desktop. He listens to the Solana memecoin market, checks each coin for traps, and tells you what he heard in plain words.</p>
+      <p class="actions"><a class="button" id="download" href="https://github.com/DosukaSOL/fenn/releases/latest">Download Fenn</a><a class="ghost" href="https://github.com/DosukaSOL/fenn">See the code</a></p>
+      <p class="fine">Free and open source. Windows, macOS and Linux.</p>
+    </div>
+    <div class="scene">
+      <svg class="dune far" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170C190 90 330 80 520 150C720 224 860 60 1080 78C1290 96 1420 190 1600 132V300H0Z"/></svg>
+      <svg class="dune mid" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 96C220 40 420 190 700 168C960 148 1130 40 1330 76C1450 98 1530 150 1600 160V300H0Z"/></svg>
+      <div class="fox">
+        <p class="bubble" id="say" aria-live="off"></p>
+        <button type="button" id="hero-fenn" aria-label="Poke Fenn"></button>
+      </div>
+      <svg class="dune near" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92C260 150 520 26 860 34C1180 42 1360 128 1600 70V200H0Z"/></svg>
+    </div>
+  </header>
+
+  <main>
+    <section class="report" id="report">
+      <div class="words">
+        <h2>He gives you a straight answer</h2>
+        <p>Paste a coin's address and get one of four verdicts: <b>Looks clean</b>, <b>Be careful</b>, <b>Stay away</b> or <b>Can't tell</b>. Below it is every question he asked and what he found, without the trader slang.</p>
+        <p>If he can't find an answer, he says so. A missing answer never counts as a good one.</p>
+        <div class="switch" role="group" aria-label="Pick an example">
+          <button type="button" data-example="bad" aria-pressed="true">A bad coin</button>
+          <button type="button" data-example="good" aria-pressed="false">A decent coin</button>
+        </div>
+      </div>
+      <article class="card" id="card" aria-live="polite"></article>
+    </section>
+
+    <section class="checks" id="checks">
+      <h2>The questions he asks about every coin</h2>
+      <dl>
+        <div><dt>Can you actually sell it?</dt><dd>He asks for a price on a pretend $500 sale, and checks whether anyone else has managed to sell.</dd></div>
+        <div><dt>Is the trading real?</dt><dd>He reads the last 300 trades for bots passing the same money in circles.</dd></div>
+        <div><dt>Was it grabbed at launch?</dt><dd>He replays the first seconds, finds wallets that bought together, and checks who paid for them and whether they still hold.</dd></div>
+        <div><dt>Can they pull the money out?</dt><dd>He checks how much of the pool is locked.</dd></div>
+        <div><dt>Do a few wallets own it?</dt><dd>He also catches the trick of splitting one big bag over hundreds of wallets.</dd></div>
+        <div><dt>Can they print or freeze coins?</dt><dd>He reads the coin's own rules straight from Solana, hidden taxes included.</dd></div>
+        <div><dt>Who made it?</dt><dd>One coin, or the sixty-third this month?</dd></div>
+        <div><dt>Is it a copy?</dt><dd>He looks for a bigger coin using the same ticker.</dd></div>
+      </dl>
+      <p class="note">Coins from Pump.fun, Raydium, Meteora and the rest all trade in public pools on Solana. Axiom, Terminal and Jupiter show you those same pools, so Fenn covers the coins you see there too. Each report links straight to them.</p>
+    </section>
+
+    <section class="modes">
+      <h2>As present as you like</h2>
+      <ul>
+        <li><div data-mood="scan"></div><h3>Always there</h3><p>He sits on your screen, ears turning, while he works through the market. Drag him wherever you want.</p></li>
+        <li><div data-mood="found"></div><h3>Only when it matters</h3><p>He stays hidden and pops up when a coin passes everything, or when one he liked goes bad.</p></li>
+        <li><div data-mood="sleep"></div><h3>Only when asked</h3><p>He naps until you hand him an address. No market watching at all.</p></li>
+      </ul>
+    </section>
+
+    <section class="brain">
+      <h2>Give him any brain, or none</h2>
+      <p>Fenn's checks and verdicts are plain rules you can read in the code, so he works without AI. Connect one and he'll put reports in his own words, argue against each coin, and answer your questions.</p>
+      <p class="brands"><b>Free:</b> Ollama and LM Studio on your own computer, OpenRouter's free models, and the free tiers of Groq and Gemini. <b>Paid:</b> Claude, OpenAI, Grok, DeepSeek, Mistral, or anything that speaks the OpenAI format.</p>
+      <p>The AI can never change a verdict.</p>
+    </section>
+
+    <section class="honest">
+      <h2>Will he make you rich? No.</h2>
+      <p>Before building Fenn we read the public tests of memecoin bots. They mostly lost money, even with good safety filters. One team followed <a href="https://arrowalgo.com/solana-memecoin-trading/">1,411 launches</a> and found no strategy that worked.</p>
+      <p>So Fenn doesn't predict prices and doesn't trade. He helps you avoid the obvious traps. He also keeps a scorecard of the coins he liked next to the ones he turned down, so you can see whether his nose is any good.</p>
+    </section>
+
+    <section class="safe" id="safe">
+      <h2>Is it safe?</h2>
+      <ul>
+        <li><b>No wallet.</b> Fenn never asks for one, and there is no code in him that could sign or send anything.</li>
+        <li><b>No tracking.</b> No account, no analytics, no server of ours. He talks only to public market data and the AI you choose.</li>
+        <li><b>Locked keys.</b> If you add an AI key, your computer's own key store encrypts it. The windows can't read it back.</li>
+        <li><b>Open code.</b> Everything is on GitHub, and the installers are built there in public.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="stars" aria-hidden="true"></div>
+    <div id="sleeper" aria-hidden="true"></div>
+    <h2>Let him listen for you</h2>
+    <p class="actions"><a class="button" href="https://github.com/DosukaSOL/fenn/releases/latest">Download Fenn</a><a class="ghost" href="https://github.com/DosukaSOL/fenn#readme">Read the guide</a></p>
+    <p class="fine">Not financial advice. Most memecoins lose nearly all their value, and a clean report doesn't change that. Fenn is not connected to any of the services named here. MIT licence.</p>
+  </footer>
+
+  <script src="fenn-character.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

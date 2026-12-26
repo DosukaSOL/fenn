@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "Bricolage";
+  src: url("fonts/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: block;
+}
+:root {
+  --night: #14213a;
+  --dusk: #1d2e4e;
+  --dusk-line: #31466c;
+  --sand: #e6ba89;
+  --cream: #fdebd0;
+  --mist: #b4c0d6;
+  --coral: #ee7a6f;
+  --amber: #f0b35c;
+  --sage: #8fd0a8;
+  --ink: #10243c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 400 15px/1.5 "Bricolage", system-ui, sans-serif; color: var(--cream); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+/* A thin sticker edge, so Fenn's dark outline stays visible on dark backgrounds. */
+.fenn-all { filter: drop-shadow(1.6px 0 0 var(--cream)) drop-shadow(-1.6px 0 0 var(--cream)) drop-shadow(0 1.6px 0 var(--cream)) drop-shadow(0 -1.6px 0 var(--cream)); }

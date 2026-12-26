@@ -1,0 +1,17 @@
+name: Something is broken
+description: The app crashes, looks odd or doesn't respond
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Never share a secret phrase or an API key.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system and Fenn's version
+      placeholder: "Windows 11, Fenn 1.0.0"
+    validations:
+      required: true
