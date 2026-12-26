@@ -14,11 +14,11 @@ const wanted = {
   darwin: (file) => file.startsWith(process.arch === 'arm64' ? 'mac-arm64' : `mac${path.sep}`) && file.endsWith(path.join('MacOS', 'Fenn')),
   linux: (file) => file.endsWith('.AppImage'),
 }[process.platform];
-const program = files.find(wanted);
+const program = process.argv[2] || files.find(wanted);
 if (!program) throw new Error(`Nothing to open in dist: ${files.slice(0, 20).join(', ')}`);
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fenn-smoke-'));
-const app = spawn(path.join(dist, program), [`--user-data-dir=${folder}`], { stdio: ['ignore', 'inherit', 'inherit'] });
+const app = spawn(path.resolve(dist, program), [`--user-data-dir=${folder}`], { stdio: ['ignore', 'inherit', 'inherit'] });
 let closed = null;
 app.on('error', (error) => { closed = error.message; });
 app.on('exit', (code, signal) => { closed = `it closed by itself (${code ?? signal})`; });

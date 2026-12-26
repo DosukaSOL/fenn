@@ -60,12 +60,15 @@ jobs:
       - if: runner.os != 'Linux'
         run: npm run smoke
       - if: runner.os == 'Linux'
-        run: xvfb-run -a npm run smoke
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ./dist/*.deb xvfb
+          xvfb-run -a npm run smoke -- /opt/Fenn/fenn
       - name: Add the installers and their checksums to the release
         run: |
           cd dist
           shopt -s nullglob
-          files=(Fenn-*.exe Fenn-*.dmg Fenn-*.AppImage)
+          files=(Fenn-*.exe Fenn-*.dmg Fenn-*.deb Fenn-*.AppImage)
           test "${#files[@]}" -gt 0
           node -e 'const c=require("crypto"),f=require("fs");for(const n of process.argv.slice(1))console.log(c.createHash("sha256").update(f.readFileSync(n)).digest("hex")+"  "+n)' "${files[@]}" > "checksums-$RUNNER_OS.txt"
           gh release upload "$TAG" "${files[@]}" "checksums-$RUNNER_OS.txt" --clobber

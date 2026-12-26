@@ -76,10 +76,11 @@
     },
     "linux": {
       "target": [
+        "deb",
         "AppImage"
       ],
       "category": "Finance",
-      "maintainer": "The Fenn contributors"
+      "maintainer": "DosukaSOL <DosukaSOL@users.noreply.github.com>"
     }
   },
   "devDependencies": {

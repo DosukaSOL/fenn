@@ -54,7 +54,8 @@ Download the file for your computer from the [latest release](https://github.com
 | --- | --- | --- |
 | Windows | `.exe` | Windows may show a blue warning. Click **More info**, then **Run anyway**. |
 | macOS | `.dmg` (`arm64` for Apple chips, `x64` for Intel) | Drag Fenn to Applications and open him once. Then go to **System Settings → Privacy & Security** and click **Open Anyway**. |
-| Linux | `.AppImage` | Make it executable, then open it. |
+| Ubuntu, Debian, Mint | `.deb` | Open it with your software installer. |
+| Other Linux | `.AppImage` | Make it executable, then open it. Some systems need the `libfuse2` package first. |
 
 The warnings appear because the installers aren't signed with a paid developer certificate. If you'd rather not click past them, run Fenn from the source code instead.
 

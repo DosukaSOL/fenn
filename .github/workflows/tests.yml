@@ -43,4 +43,7 @@ jobs:
       - if: runner.os != 'Linux'
         run: npm run smoke
       - if: runner.os == 'Linux'
-        run: xvfb-run -a npm run smoke
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ./dist/*.deb xvfb
+          xvfb-run -a npm run smoke -- /opt/Fenn/fenn
